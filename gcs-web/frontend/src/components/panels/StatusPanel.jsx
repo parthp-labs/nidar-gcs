@@ -68,6 +68,11 @@ export default function StatusPanel() {
           </div>
         </div>
 
+        {/* Data quality */}
+        <MetricRow label="Data">
+          <div className={`metric-value ${dataColor}`} id="dataVal">{dataLabel}</div>
+        </MetricRow>
+
         {/* Metric rows */}
         <MetricRow label="Altitude" value={fmtVal(t.altitude, 1)} unit="m" />
         <MetricRow label="Speed" value={fmtVal(t.speed, 1)} unit={t.vspeed != null ? `m/s (V: ${fmtVal(t.vspeed, 1)})` : 'm/s'} />
@@ -109,10 +114,6 @@ export default function StatusPanel() {
           <div className="metric-value" id="poseVal">
             {pose ? `${pose.gx?.toFixed(2)}, ${pose.gy?.toFixed(2)}` : 'N/A'}
           </div>
-        </MetricRow>
-
-        <MetricRow label="Data">
-          <div className={`metric-value ${dataColor}`} id="dataVal">{dataLabel}</div>
         </MetricRow>
 
         <div className="left-note" id="leftNote">{leftNote}</div>
