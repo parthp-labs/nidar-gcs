@@ -15,6 +15,7 @@ import MissionPanel  from './components/panels/MissionPanel.jsx';
 import SurvivorPanel from './components/panels/SurvivorPanel.jsx';
 import AlertPanel    from './components/panels/AlertPanel.jsx';
 import EventLogPanel from './components/panels/EventLogPanel.jsx';
+import UnmannedSystemsPanel from './components/panels/UnmannedSystemsPanel.jsx';
 
 export default function App() {
   const { config, addLog, setAlert, setMissionState } = useGcsStore();
@@ -62,7 +63,8 @@ export default function App() {
           </div>
         </div>
 
-        {/* Lower row: Mission sequence, Survivors, Event log */}
+        {/* Lower row: Unmanned systems, Mission sequence, Survivors, Event log */}
+        <UnmannedSystemsPanel />
         <MissionPanel />
         <SurvivorPanel />
         <EventLogPanel />

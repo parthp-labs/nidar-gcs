@@ -1,15 +1,13 @@
 import React from 'react';
 import useGcsStore from '../../hooks/useGcsStore.js';
 import MetricRow from '../ui/MetricRow.jsx';
-import AttitudeIndicator from '../instruments/AttitudeIndicator.jsx';
-import BatteryBar from '../instruments/BatteryBar.jsx';
 import { pad3, fmtVal, confTxt } from '../../utils/format.js';
 
 const LOW_V  = 14.4;
 const CRIT_V = 13.6;
 
 /**
- * StatusPanel — aircraft telemetry details + attitude instrument + vehicle card.
+ * StatusPanel — aircraft telemetry details.
  */
 export default function StatusPanel() {
   const { config, telemetry, pose, connection } = useGcsStore();
@@ -54,31 +52,6 @@ export default function StatusPanel() {
         <span className="tg" id="telSrc">{isLive ? 'LIVE · BACKEND' : 'SIMULATED'}</span>
       </div>
       <div className="pb">
-        {/* Vehicle card */}
-        <div className="vcard">
-          <div className="vleft">
-            <div className="badge">🛸</div>
-            <BatteryBar voltage={t.voltage} pct={batPct} />
-            <div className="vpct" id="vbatTxt">{batPct != null ? `${batPct}%` : '—'}</div>
-          </div>
-          <div className="vright">
-            <div className="vname">UAV-01</div>
-            <div className="vsub">{isLive ? 'LIVE LINK' : 'SIM MODE'}</div>
-            <div className="vline"><span>Mode</span><strong>{t.mode ?? '—'}</strong></div>
-            <div className="vline"><span>Armed</span><strong style={{ color: t.armed ? '#48B779' : '' }}>
-              {t.armed == null ? '—' : t.armed ? (isLive ? 'ARMED' : 'ARMED · SIM') : 'DISARMED'}
-            </strong></div>
-            <div className="instrument">
-              <AttitudeIndicator
-                pitch={t.pitch}
-                roll={t.roll}
-                heading={t.heading}
-                mode={t.mode}
-              />
-            </div>
-          </div>
-        </div>
-
         {/* Metric rows */}
         <MetricRow label="Altitude" value={fmtVal(t.altitude, 1)} unit="m" />
         <MetricRow label="Speed" value={fmtVal(t.speed, 1)} unit={t.vspeed != null ? `m/s (V: ${fmtVal(t.vspeed, 1)})` : 'm/s'} />
