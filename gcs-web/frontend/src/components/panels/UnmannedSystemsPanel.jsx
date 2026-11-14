@@ -24,7 +24,7 @@ export default function UnmannedSystemsPanel() {
   );
 
   return (
-    <section className="panel" aria-label="Unmanned systems">
+    <section className="panel panel-unmanned" aria-label="Unmanned systems">
       <div className="ph">
         <span>Unmanned Systems</span>
         <span className="tg" id="modeTag">{isLive ? 'LIVE LINK' : 'SIM MODE'}</span>

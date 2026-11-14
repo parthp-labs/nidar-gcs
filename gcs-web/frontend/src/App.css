@@ -15,7 +15,7 @@
   --red:  #D94A4A;
   --ui:   "Lucida Grande","Lucida Sans Unicode","Lucida Sans",Tahoma,"Segoe UI",Verdana,sans-serif;
   --mono: "Lucida Console",Monaco,Consolas,"DejaVu Sans Mono",monospace;
-  --lw:   clamp(238px, 17vw, 300px);
+  --lw:   clamp(260px, 20vw, 340px);
   --bh:   clamp(196px, 29vh, 270px);
 }
 
@@ -272,9 +272,27 @@ select {
 .vsub   { color: var(--dim); font-size: 10px; }
 .vline  { display: flex; justify-content: space-between; gap: 6px; font-size: 10px; color: #cfcfcf; }
 .vline strong { font: 10px var(--mono); font-weight: 400; }
-.instrument { flex: 1; min-height: 0; width: 100%; margin-top: 3px; border: 1px solid #666; background: #222; }
 
-/* ── Camera ──────────────────────────────────────────────────────────────── */
+.leftcol > .panel.panel-unmanned {
+  flex: 1;
+  min-height: 220px;
+}
+.panel-unmanned .pb {
+  display: flex;
+  flex-direction: column;
+}
+.panel-unmanned .vcard {
+  flex: 1;
+  margin-bottom: 0;
+}
+.instrument {
+  flex: 1;
+  min-height: 120px;
+  width: 100%;
+  margin-top: 3px;
+  border: 1px solid #666;
+  background: #222;
+}
 .camera-frame {
   position: relative;
   flex: 1; aspect-ratio: 2.8 / 1; min-height: 84px;
@@ -553,16 +571,16 @@ dialog .pb      { padding: 8px; }
 /* Laptop screens (≤ 1366px or short viewport height ≤ 800px) */
 @media (max-width: 1366px), (max-height: 800px) {
   :root {
-    --lw: clamp(210px, 18vw, 260px);
+    --lw: clamp(240px, 20vw, 300px);
     --bh: clamp(160px, 26vh, 220px);
   }
   .app {
     height: 100dvh;
     min-height: 480px;
   }
-  .vcard { padding: 4px; gap: 6px; }
-  .badge { width: 28px; height: 28px; font-size: 14px; }
-  .instrument { height: 70px; }
+  .vcard { padding: 6px; gap: 6px; }
+  .badge { width: 30px; height: 30px; font-size: 15px; }
+  .instrument { min-height: 110px; }
   .sequence-row, .survivor-row { height: 22px; margin-bottom: 2px; }
 }
 
