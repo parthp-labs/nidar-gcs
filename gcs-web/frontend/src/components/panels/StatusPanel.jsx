@@ -32,9 +32,13 @@ export default function StatusPanel() {
   const pitTxt = t.pitch != null ? `P: ${Math.round(t.pitch)}°` : 'P: —';
   const rolTxt = t.roll != null ? `R: ${Math.round(t.roll)}°` : 'R: —';
 
-  // Link quality
-  const linkPct = t.link ?? (isLive ? null : 98);
-  const linkFillClass = linkPct != null && linkPct < 40 ? 'crit' : linkPct != null && linkPct < 70 ? 'warn' : '';
+  // Link connection & quality
+  const isConnected = isLive ? (t.connected ?? (connection.linkState === 'ok' && !stale)) : true;
+  const linkPct = t.link ?? (isConnected ? 100 : (isLive ? null : 98));
+  const linkFillClass =
+    !isConnected ? 'crit' :
+    linkPct != null && linkPct < 40 ? 'crit' :
+    linkPct != null && linkPct < 70 ? 'warn' : 'green';
 
   // Data quality indicator
   const dataColor = stale ? 'amber' : (isLive && t.mode != null ? 'green' : '');
@@ -52,6 +56,18 @@ export default function StatusPanel() {
         <span className="tg" id="telSrc">{isLive ? 'LIVE · BACKEND' : 'SIMULATED'}</span>
       </div>
       <div className="pb">
+        {/* Link quality */}
+        <div className="srow">
+          <label>Link</label>
+          <div className={`metric-value bar${isConnected ? ' green' : (linkFillClass ? ' ' + linkFillClass : '')}`}>
+            <i className={`fill ${linkFillClass}`}
+               style={{ width: `${linkPct ?? (isConnected ? 100 : 0)}%` }} />
+            <span id="linkValue" style={{ color: isConnected ? '#48B779' : '' }}>
+              {linkPct != null ? <>{linkPct}<small>%</small></> : isConnected ? 'CONNECTED' : '—'}
+            </span>
+          </div>
+        </div>
+
         {/* Metric rows */}
         <MetricRow label="Altitude" value={fmtVal(t.altitude, 1)} unit="m" />
         <MetricRow label="Speed" value={fmtVal(t.speed, 1)} unit={t.vspeed != null ? `m/s (V: ${fmtVal(t.vspeed, 1)})` : 'm/s'} />
@@ -67,18 +83,6 @@ export default function StatusPanel() {
               {' V · '}
               <b id="batPct">{batPct != null ? `≈${batPct}%` : '—'}</b>
               {t.current != null ? ` · ${fmtVal(t.current, 1)} A` : ''}
-            </span>
-          </div>
-        </div>
-
-        {/* Link quality */}
-        <div className="srow">
-          <label>Link</label>
-          <div className={`metric-value bar${linkFillClass ? ' ' + linkFillClass : ' green'}`}>
-            <i className={`fill${linkFillClass}`}
-               style={{ width: `${linkPct ?? 0}%` }} />
-            <span id="linkValue">
-              {linkPct != null ? <>{linkPct}<small>%</small></> : '—'}
             </span>
           </div>
         </div>

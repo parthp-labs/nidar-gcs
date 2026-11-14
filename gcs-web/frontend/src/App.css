@@ -235,6 +235,7 @@ select {
   background: linear-gradient(#bfe0ff, #4f97e6);
   transition: width .2s;
 }
+.fill.green { background: linear-gradient(#7be0a3, #2f9a5c); }
 .fill.warn { background: linear-gradient(#ffe0a0, #d19a2e); }
 .fill.crit { background: linear-gradient(#ffb0b0, #c93b3b); }
 
