@@ -251,22 +251,25 @@ select {
 .vleft {
   flex: none; width: 44px;
   display: flex; flex-direction: column; align-items: center; gap: 5px;
+  height: 100%; min-height: 0;
 }
 .badge {
+  flex: none;
   width: 34px; height: 34px;
   display: grid; place-items: center;
   border: 1px solid #888; border-radius: 5px;
   background: #111; font: 700 18px var(--ui);
 }
 .vbat {
-  width: 16px; height: 40px;
+  flex: 1; min-height: 60px;
+  width: 18px;
   display: flex; align-items: flex-end; padding: 1px;
   border: 1px solid #888; border-radius: 3px; background: #000;
 }
 .vbat i { display: block; width: 100%; height: 0; border-radius: 1px; background: linear-gradient(#7be0a3, #2f9a5c); }
 .vbat i.warn { background: var(--amber); }
 .vbat i.crit { background: var(--red);   }
-.vpct { font: 9px var(--mono); color: #ccc; }
+.vpct { flex: none; font: 9px var(--mono); color: #ccc; }
 .vright { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 2px; }
 .vname  { font-weight: 700; font-size: 11.5px; }
 .vsub   { color: var(--dim); font-size: 10px; }
