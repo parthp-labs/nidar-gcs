@@ -389,6 +389,10 @@ select {
   padding: 4px 6px;
   border: 1px solid #9a9a9a;
   background: #000;
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #555 #000;
 }
 .log-list {
   list-style: none; margin: 0; padding: 0;
@@ -611,6 +615,10 @@ dialog .pb      { padding: 8px; }
   .main-grid > .panel:not(.map-panel) {
     height: auto;
     min-height: 200px;
+  }
+  .main-grid > .panel.con {
+    height: 240px;
+    max-height: 240px;
   }
   .top-status .gps-label,
   .top-status .gps-label + .top-divider { display: none; }
