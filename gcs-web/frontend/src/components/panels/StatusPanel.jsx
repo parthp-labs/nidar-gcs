@@ -73,6 +73,10 @@ export default function StatusPanel() {
           <div className={`metric-value ${dataColor}`} id="dataVal">{dataLabel}</div>
         </MetricRow>
 
+        <MetricRow label="Mode">
+          <div className="metric-value" id="modeValue">{t.mode ?? '—'}</div>
+        </MetricRow>
+
         {/* Metric rows */}
         <MetricRow label="Altitude" value={fmtVal(t.altitude, 1)} unit="m" />
         <MetricRow label="Speed" value={fmtVal(t.speed, 1)} unit={t.vspeed != null ? `m/s (V: ${fmtVal(t.vspeed, 1)})` : 'm/s'} />
@@ -91,10 +95,6 @@ export default function StatusPanel() {
             </span>
           </div>
         </div>
-
-        <MetricRow label="Mode">
-          <div className="metric-value" id="modeValue">{t.mode ?? '—'}</div>
-        </MetricRow>
 
         {/* Attitude triple */}
         <div className="srow">
