@@ -48,10 +48,10 @@ export default function App() {
       <Titlebar />
 
       <main className="main-grid" aria-label="Ground control dashboard">
-        {/* Left column — Control and Status Details */}
+        {/* Left column — Control and Unmanned Systems (vehicle card + horizon) */}
         <div className="leftcol">
           <ControlPanel />
-          <StatusPanel />
+          <UnmannedSystemsPanel />
         </div>
 
         {/* Top-right: map + camera side-by-side with alert overlay */}
@@ -63,8 +63,8 @@ export default function App() {
           </div>
         </div>
 
-        {/* Lower row: Unmanned systems, Mission sequence, Survivors, Event log */}
-        <UnmannedSystemsPanel />
+        {/* Lower row: Status Details, Mission sequence, Survivors, Event log */}
+        <StatusPanel />
         <MissionPanel />
         <SurvivorPanel />
         <EventLogPanel />
