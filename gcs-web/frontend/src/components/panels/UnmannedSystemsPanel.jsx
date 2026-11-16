@@ -27,7 +27,7 @@ export default function UnmannedSystemsPanel() {
     <section className="panel panel-unmanned" aria-label="Unmanned systems">
       <div className="ph">
         <span>Unmanned Systems</span>
-        <span className="tg" id="modeTag">{isLive ? 'LIVE LINK' : 'SIM MODE'}</span>
+        <span className="tg" id="modeTag">LIVE LINK</span>
       </div>
       <div className="pb">
         <div className="vcard">
@@ -42,7 +42,7 @@ export default function UnmannedSystemsPanel() {
             <div className="vline">
               <span>Armed status</span>
               <strong id="armedState" style={{ color: t.armed ? '#48B779' : '' }}>
-                {t.armed == null ? '—' : t.armed ? (isLive ? 'ARMED' : 'ARMED · SIM') : 'DISARMED'}
+                {t.armed == null ? '—' : t.armed ? 'ARMED' : 'DISARMED'}
               </strong>
             </div>
             <div className="vline">

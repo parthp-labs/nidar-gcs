@@ -33,27 +33,26 @@ export default function StatusPanel() {
   const rolTxt = t.roll != null ? `R: ${Math.round(t.roll)}°` : 'R: —';
 
   // Link connection & quality
-  const isConnected = isLive ? (t.connected ?? (connection.linkState === 'ok' && !stale)) : true;
-  const linkPct = t.link ?? (isConnected ? 100 : (isLive ? null : 98));
+  const isConnected = t.connected ?? (connection.linkState === 'ok' && !stale);
+  const linkPct = t.link ?? (isConnected ? 100 : null);
   const linkFillClass =
     !isConnected ? 'crit' :
     linkPct != null && linkPct < 40 ? 'crit' :
     linkPct != null && linkPct < 70 ? 'warn' : 'green';
 
   // Data quality indicator
-  const dataColor = stale ? 'amber' : (isLive && t.mode != null ? 'green' : '');
-  const dataLabel = stale ? 'STALE' : isLive ? (t.mode != null ? 'LIVE' : 'NO DATA') : 'SIM';
+  const dataColor = stale ? 'amber' : (t.mode != null ? 'green' : '');
+  const dataLabel = stale ? 'STALE' : t.mode != null ? 'LIVE' : 'NO DATA';
 
   // Note at bottom
-  const leftNote = isLive
-    ? 'GPS is unavailable indoors. Values shown only when received from the vehicle backend; "—" means no data.'
-    : 'GPS is unavailable indoors. All values shown are simulated interface data, not a live aircraft link.';
+  const leftNote =
+    'GPS is unavailable indoors. Values shown only when received from the vehicle backend; "—" means no data.';
 
   return (
     <section className="panel" aria-label="Status details">
       <div className="ph">
         <span>Status Details</span>
-        <span className="tg" id="telSrc">{isLive ? 'LIVE · BACKEND' : 'SIMULATED'}</span>
+        <span className="tg" id="telSrc">LIVE · BACKEND</span>
       </div>
       <div className="pb">
         {/* Link quality */}

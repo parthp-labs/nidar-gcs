@@ -11,7 +11,6 @@ export default function ConfigDialog({ open, onClose }) {
   const store = useGcsStore();
   const { config, map, connection, mission, addLog, showToast, setConfig, setAlert } = store;
 
-  const srcRef    = useRef(null);
   const wsUrlRef  = useRef(null);
   const camUrlRef = useRef(null);
   const gridRef   = useRef(null);
@@ -22,16 +21,8 @@ export default function ConfigDialog({ open, onClose }) {
   if (!open) return null;
 
   function handleApply() {
-    if (mission.state === 'ACTIVE') {
-      const nextSrc = srcRef.current.value;
-      if ((nextSrc === 'ws') !== (config.source === 'ws')) {
-        showToast('Stop the mission before changing data source');
-        return;
-      }
-    }
-
     const nextConfig = {
-      source:      srcRef.current.value,
+      source:      'ws',
       wsUrl:       wsUrlRef.current.value.trim(),
       camUrl:      camUrlRef.current.value.trim(),
       gridSpacing: gridRef.current.value,
@@ -41,10 +32,7 @@ export default function ConfigDialog({ open, onClose }) {
     };
 
     setConfig(nextConfig);
-    // useWebSocket Effect 2 reacts to config.source / config.wsUrl changes
-    // and handles connect/disconnect automatically — no manual call needed here.
-
-    addLog('Settings applied · source ' + nextConfig.source.toUpperCase());
+    addLog('Settings applied');
     showToast('Settings applied');
     onClose();
   }
@@ -69,18 +57,11 @@ export default function ConfigDialog({ open, onClose }) {
           <fieldset>
             <legend>Data source / connection</legend>
             <label className="field">
-              Source
-              <select ref={srcRef} defaultValue={config.source}>
-                <option value="sim">SIM (built-in demo)</option>
-                <option value="ws">LIVE (WebSocket backend)</option>
-              </select>
-            </label>
-            <label className="field">
               WebSocket URL
               <input ref={wsUrlRef} type="text" spellCheck="false" defaultValue={config.wsUrl} />
             </label>
             <p className="hint2">
-              LIVE accepts JSON messages: telemetry, pose, survivor, detections, map, mission, ack, alert.
+              Accepts JSON messages: telemetry, pose, survivor, detections, map, mission, ack, alert.
             </p>
           </fieldset>
 

@@ -28,12 +28,12 @@ export default function App() {
 
   // ── One-time init ───────────────────────────────────────────────────────────
   useEffect(() => {
-    addLog('GCS started · source ' + config.source.toUpperCase());
-    setAlert('map',     'warn', 'STATIC IMAGE (DEMO)');
+    addLog('GCS started · LIVE BACKEND');
+    setAlert('map',     'warn', 'NO MAP DATA');
     setAlert('loc',     'warn', 'NO POSE DATA');
     setAlert('mission', 'idle', '—');
-    setAlert('ready',   isLive ? 'warn' : 'ok', isLive ? 'AWAITING LINK' : 'READY (SIM)');
-    setAlert('abort',   isLive ? 'warn' : 'ok', isLive ? 'VIA BACKEND (NOT IMPL.)' : 'AVAILABLE (SIM)');
+    setAlert('ready',   'warn', 'AWAITING LINK');
+    setAlert('abort',   'warn', 'VIA BACKEND (NOT IMPL.)');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

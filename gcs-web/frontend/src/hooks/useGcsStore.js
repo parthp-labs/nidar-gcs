@@ -26,7 +26,7 @@ const DEFAULT_MAP = {
   rows: 10,
   cell: 0.5,
   bounds: { x0: 0.058, y0: 0.072, x1: 0.896, y1: 0.909 },
-  source: 'STATIC IMAGE · DEMO',
+  source: 'AWAITING MAP',
   entry: null,
   exit: null,
 };
@@ -66,7 +66,7 @@ function defaultSurvivors() {
 const useGcsStore = create((set, get) => ({
   // ── Config ──────────────────────────────────────────────────────────────────
   config: {
-    source: 'sim',
+    source: 'ws',
     wsUrl: import.meta.env.VITE_WS_URL || 'ws://localhost:9090/gcs',
     camUrl: import.meta.env.VITE_CAM_URL || '',
     staleTimeoutMs: parseInt(import.meta.env.VITE_STALE_TIMEOUT_MS || '3000', 10),
@@ -332,7 +332,9 @@ const useGcsStore = create((set, get) => ({
 // ── Config persistence ────────────────────────────────────────────────────────
 function loadConfig() {
   try {
-    return JSON.parse(localStorage.getItem('nidarCfg') ?? '{}');
+    const loaded = JSON.parse(localStorage.getItem('nidarCfg') ?? '{}');
+    if (loaded.source === 'sim') loaded.source = 'ws';
+    return loaded;
   } catch {
     return {};
   }

@@ -16,34 +16,7 @@ export default function useMissionTimer() {
     if (mission.state !== 'ACTIVE') return;
 
     const id = setInterval(() => {
-      const st = storeRef.current;
-      st.tickElapsed();
-
-      // Simulation-only step logic (mirrors the HTML simStep function)
-      if (config.source === 'sim') {
-        const elapsed = st.mission.elapsed;
-        if (elapsed === 12) {
-          st.setMissionState({ stage: 3 });
-          st.addLog('Simulation: survivor search stage');
-          st.showToast('Demo: survivor search stage');
-        }
-        if (elapsed === 35) {
-          st.setMissionState({ stage: 4 });
-          st.addLog('Simulation: return and exit stage');
-          st.showToast('Demo: return and exit stage');
-        }
-        if (elapsed === 55) {
-          st.setMissionState({
-            state: 'COMPLETE',
-            stateTitle: 'Simulation complete.',
-            stateHelper: 'Simulated · no aircraft involved.',
-          });
-          st.setAlert('mission', 'ok', 'COMPLETE (SIM)');
-          st.setAlert('ready', 'ok', 'MISSION COMPLETED');
-          st.addLog('Simulation complete.');
-          st.showToast('Simulation complete.');
-        }
-      }
+      storeRef.current.tickElapsed();
     }, 1000);
 
     return () => clearInterval(id);
