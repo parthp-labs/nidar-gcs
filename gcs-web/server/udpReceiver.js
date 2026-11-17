@@ -1,8 +1,9 @@
 /**
- * NIDAR GCS — UDP Receiver
+ * NIDAR GCS — UDP Receiver & Command Dispatcher
  *
  * Listens for UDP broadcast packets from the drone on 0.0.0.0:PORT.
  * Parses JSON and forwards to WebSocket clients via broadcast().
+ * Records drone rinfo to send commands directly over Wi-Fi/UDP.
  * Does NOT modify the message schema.
  * No ROS, no drone-side code.
  */
@@ -10,19 +11,34 @@
 import dgram from 'dgram';
 import { broadcast } from './websocketServer.js';
 
+/** @type {dgram.Socket | null} */
+let udpSocket = null;
+
+/** @type {{ address: string, port: number } | null} */
+let lastDroneRinfo = null;
+
 /**
  * Start the UDP listener.
  * @param {number} port  UDP port to bind (default 5005)
  */
 export function startUdpReceiver(port) {
-  const socket = dgram.createSocket({ type: 'udp4', reuseAddr: true });
+  udpSocket = dgram.createSocket({ type: 'udp4', reuseAddr: true });
 
-  socket.on('listening', () => {
-    const addr = socket.address();
+  udpSocket.on('listening', () => {
+    const addr = udpSocket.address();
     console.log(`[UDP] Listening on ${addr.address}:${addr.port}`);
+    try {
+      udpSocket.setBroadcast(true);
+      console.log('[UDP] Socket broadcast enabled');
+    } catch (err) {
+      console.warn('[UDP] Could not enable broadcast:', err.message);
+    }
   });
 
-  socket.on('message', (buf, rinfo) => {
+  udpSocket.on('message', (buf, rinfo) => {
+    // Automatically record drone's remote IP address and port from inbound telemetry
+    lastDroneRinfo = { address: rinfo.address, port: rinfo.port };
+
     const raw = buf.toString('utf8').trim();
 
     if (!raw) return;
@@ -44,10 +60,36 @@ export function startUdpReceiver(port) {
     broadcast(parsed);
   });
 
-  socket.on('error', (err) => {
+  udpSocket.on('error', (err) => {
     console.error('[UDP] Socket error:', err.message);
-    socket.close();
+    udpSocket.close();
   });
 
-  socket.bind(port, '0.0.0.0');
+  udpSocket.bind(port, '0.0.0.0');
+}
+
+/**
+ * Send a UDP command object to the drone.
+ * @param {object} cmdObj Command object conforming to specification
+ * @returns {boolean}
+ */
+export function sendUdpCommand(cmdObj) {
+  if (!udpSocket) {
+    console.error('[UDP] Cannot send command: UDP socket not initialized');
+    return false;
+  }
+
+  const payload = Buffer.from(JSON.stringify(cmdObj));
+  const targetHost = lastDroneRinfo ? lastDroneRinfo.address : '255.255.255.255';
+  const targetPort = lastDroneRinfo ? lastDroneRinfo.port : 5005;
+
+  udpSocket.send(payload, 0, payload.length, targetPort, targetHost, (err) => {
+    if (err) {
+      console.error(`[UDP] Failed to send command to ${targetHost}:${targetPort} — ${err.message}`);
+    } else {
+      console.log(`[UDP] Command sent to ${targetHost}:${targetPort}: ${JSON.stringify(cmdObj)}`);
+    }
+  });
+
+  return true;
 }

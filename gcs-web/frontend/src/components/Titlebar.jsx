@@ -1,16 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import useGcsStore from '../hooks/useGcsStore.js';
 import StatusLed from './ui/StatusLed.jsx';
-import { clockText, pad } from '../utils/format.js';
+import { clockText } from '../utils/format.js';
 
 /**
- * Titlebar — macOS-style top bar with status indicators and clock.
- * Mirrors the .titlebar element from nidar_gcs.html.
+ * Titlebar — top bar with centralized live connection status pill and clock.
  */
 export default function Titlebar() {
   const { config, telemetry, connection } = useGcsStore();
   const isLive = config.source === 'ws';
-  const { linkState } = connection;
+  const { linkState, stale, wsState } = connection;
 
   const [clock, setClock] = useState(clockText());
   useEffect(() => {
@@ -18,24 +17,34 @@ export default function Titlebar() {
     return () => clearInterval(id);
   }, []);
 
-  // Link LED/text
-  const linkLedColor =
-    linkState === 'ok'   ? 'green' :
-    linkState === 'lost' ? 'red'   : 'amber';
-  const linkText =
-    linkState === 'ok'   ? 'LINK OK' :
-    linkState === 'lost' ? 'LINK LOST' : 'NO LINK';
+  // Centralized Live Connection Status Pill
+  let pillClass = 'amber';
+  let pillText = 'SIMULATION';
+  let pillLedColor = 'amber';
+
+  if (isLive) {
+    if (wsState === 'connecting') {
+      pillClass = 'amber';
+      pillText = 'LIVE: CONNECTING...';
+      pillLedColor = 'amber';
+    } else if (linkState === 'ok' && !stale) {
+      pillClass = 'green';
+      pillText = 'LIVE: CONNECTED';
+      pillLedColor = 'green';
+    } else if (linkState === 'ok' && stale) {
+      pillClass = 'amber';
+      pillText = 'LIVE: STALE';
+      pillLedColor = 'amber';
+    } else {
+      pillClass = 'red';
+      pillText = 'LIVE: LINK LOST';
+      pillLedColor = 'red';
+    }
+  }
 
   // Armed status
   const armedColor = telemetry.armed ? 'green' : (telemetry.armed === false ? 'red' : 'grey');
-  const armedText  =
-    telemetry.armed == null ? 'DISARMED' :
-    telemetry.armed         ? (isLive ? 'ARMED' : 'SIM ACTIVE') :
-                              'DISARMED';
-
-  // Mode tag
-  const modeColor = isLive ? 'green' : 'amber';
-  const modeText  = isLive ? 'LIVE' : 'SIM';
+  const armedText = telemetry.armed ? 'ARMED' : 'DISARMED';
 
   return (
     <header className={`titlebar${isLive ? ' live' : ''}`}>
@@ -45,9 +54,9 @@ export default function Titlebar() {
       <span className="ttl">NIDAR AirMouse Ground Control Station</span>
 
       <div className="top-status" aria-label="Connection status">
-        <span id="linkTop">
-          <StatusLed color={linkLedColor} />
-          {linkText}
+        <span className={`status-pill ${pillClass}`} id="connStatusPill">
+          <StatusLed color={pillLedColor} />
+          {pillText}
         </span>
         <span className="top-divider" />
 
@@ -62,11 +71,6 @@ export default function Titlebar() {
           GPS-DENIED · INDOOR
         </span>
         <span className="top-divider" />
-
-        <span id="modeTop">
-          <StatusLed color={modeColor} />
-          {modeText}
-        </span>
 
         <span className="clock" id="clock">{clock}</span>
       </div>

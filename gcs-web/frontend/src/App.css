@@ -95,6 +95,36 @@ body.live .titlebar { border-bottom-color: var(--green); }
 .status-led.red   { background: #d54d4d; }
 .status-led.amber { background: #e3a63a; }
 
+/* Status pill in topbar */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border-radius: 3px;
+  font: 10px var(--mono);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border: 1px solid #777;
+  background: #000;
+  white-space: nowrap;
+}
+.status-pill.green {
+  border-color: #2ecc71;
+  color: #2ecc71;
+  box-shadow: 0 0 6px rgba(46, 204, 113, 0.45);
+}
+.status-pill.amber {
+  border-color: #e6ad43;
+  color: #e6ad43;
+  box-shadow: 0 0 6px rgba(230, 173, 67, 0.45);
+}
+.status-pill.red {
+  border-color: #e74c3c;
+  color: #e74c3c;
+  box-shadow: 0 0 6px rgba(231, 76, 60, 0.45);
+}
+
 .top-divider { width: 1px; height: 12px; background: #858585; }
 .clock { font: 10px var(--mono); }
 
@@ -198,6 +228,148 @@ select {
 .conn { text-align: center; padding: 2px 0; }
 .btnrow { display: flex; gap: 5px; }
 .btnrow > * { flex: 1; min-width: 0; }
+
+/* Subheaders inside control panel */
+.ctl-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  font-family: var(--mono);
+  font-weight: 700;
+  color: #888;
+  letter-spacing: 0.5px;
+  margin-top: 3px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid #222;
+  padding-bottom: 2px;
+}
+.ctl-section-header span:first-child {
+  color: #aaa;
+}
+.ctl-status-val {
+  font-size: 9px;
+  font-weight: 700;
+}
+.ctl-status-val.disarmed { color: #e74c3c; }
+.ctl-status-val.armed { color: #2ecc71; }
+.ctl-status-val.info { color: #5dade2; }
+
+/* Control buttons 3-column row */
+.ctl-btn-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+/* Motors & safety buttons */
+.b-arm {
+  background: linear-gradient(#2ecc71, #27ae60) !important;
+  border-color: #27ae60 !important;
+  color: #fff !important;
+  text-shadow: 0 1px 2px #000;
+}
+.b-arm:hover:not(:disabled) {
+  background: linear-gradient(#39dc7e, #2ecc71) !important;
+}
+
+.b-disarm {
+  background: linear-gradient(#4a4a4a, #2b2b2b) !important;
+  border-color: #555 !important;
+  color: #ddd !important;
+}
+.b-disarm:hover:not(:disabled) {
+  background: linear-gradient(#5a5a5a, #363636) !important;
+}
+
+.b-kill {
+  background: linear-gradient(#e74c3c, #c0392b) !important;
+  border-color: #c0392b !important;
+  color: #fff !important;
+  text-shadow: 0 1px 2px #000;
+}
+.b-kill:hover:not(:disabled) {
+  background: linear-gradient(#ec6456, #d63031) !important;
+}
+
+/* Flight action buttons */
+.b-flight-action {
+  background: linear-gradient(#2980b9, #1f618d) !important;
+  border-color: #2471a3 !important;
+  color: #fff !important;
+}
+.b-flight-action:hover:not(:disabled) {
+  background: linear-gradient(#3498db, #2980b9) !important;
+}
+
+.b-hold {
+  background: linear-gradient(#f39c12, #d68910) !important;
+  border-color: #d68910 !important;
+  color: #fff !important;
+  text-shadow: 0 1px 2px #000;
+}
+.b-hold:hover:not(:disabled) {
+  background: linear-gradient(#f5b041, #f39c12) !important;
+}
+
+/* Flight mode 4x2 responsive button grid */
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+.mode-btn {
+  height: 20px;
+  font: 9px var(--mono);
+  font-weight: 700;
+  border: 1px solid #555;
+  border-radius: 2px;
+  background: linear-gradient(#333, #181818);
+  color: #bbb;
+  padding: 0 2px;
+  white-space: nowrap;
+}
+.mode-btn:hover:not(:disabled) {
+  background: linear-gradient(#444, #252525);
+  color: #fff;
+}
+.mode-btn.active {
+  border-color: #4a97e8;
+  color: #fff;
+  background: linear-gradient(#2471a3, #154360);
+  box-shadow: 0 0 6px rgba(74, 151, 232, 0.6);
+}
+
+/* Mission sequence action row & stage run button */
+.seq-action-row {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.seq-action-row > * {
+  flex: 1;
+}
+
+.b-step-run {
+  height: 18px;
+  padding: 0 6px;
+  font-size: 9.5px;
+  font-family: var(--mono);
+  background: linear-gradient(#3a3a3a, #1f1f1f);
+  border: 1px solid #777;
+  border-radius: 3px;
+  color: #eee;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  margin-left: 6px;
+}
+.b-step-run:hover:not(:disabled) {
+  background: linear-gradient(#4d4d4d, #2a2a2a);
+  border-color: #999;
+  color: #fff;
+}
 
 .stline { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
 .state-marker { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #9AA6B2; }

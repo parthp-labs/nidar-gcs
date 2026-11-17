@@ -27,7 +27,7 @@ export default function UnmannedSystemsPanel() {
     <section className="panel panel-unmanned" aria-label="Unmanned systems">
       <div className="ph">
         <span>Unmanned Systems</span>
-        <span className="tg" id="modeTag">LIVE LINK</span>
+        <span className="tg" id="modeTag">UAV-01</span>
       </div>
       <div className="pb">
         <div className="vcard">

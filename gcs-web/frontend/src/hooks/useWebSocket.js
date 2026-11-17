@@ -113,6 +113,15 @@ function handleMission(msg, st) {
     });
     st.setAlert('mission', 'ok', 'ACTIVE');
     st.addLog('Mission active (backend)');
+  } else if (msg.state === 'READY') {
+    st.setMissionState({
+      state:       'READY',
+      stage:       msg.stage ?? 1,
+      stateTitle:  'Ready for mission.',
+      stateHelper: 'Waiting for operator start.',
+    });
+    st.setAlert('mission', 'idle', 'READY');
+    st.addLog('Mission reset to ready');
   } else if (msg.state === 'COMPLETE') {
     st.setMissionState({
       state:       'COMPLETE',
@@ -152,5 +161,7 @@ function handleAck(msg, st) {
   } else if (msg.ok === false) {
     st.addLog(`Command ${msg.cmd} rejected`, 'ERROR');
     st.showToast(`Command rejected: ${msg.cmd}`);
+  } else if (msg.ok === true) {
+    st.addLog(`Command ACK: ${msg.cmd}`, 'INFO');
   }
 }

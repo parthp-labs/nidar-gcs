@@ -19,6 +19,32 @@ body.live .titlebar{border-bottom-color:var(--green)}
 .top-status{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:10px;white-space:nowrap;z-index:1}
 .status-led{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8a8a8a;margin-right:5px;vertical-align:middle;border:1px solid #0003}
 .status-led.green{background:#3fae6a}.status-led.red{background:#d54d4d}.status-led.amber{background:#e3a63a}
+.status-pill{display:inline-flex;align-items:center;gap:5px;padding:1px 7px;border-radius:3px;font:10px var(--mono);font-weight:700;letter-spacing:.5px;border:1px solid #777;background:#000;white-space:nowrap}
+.status-pill.green{border-color:#2ecc71;color:#2ecc71;box-shadow:0 0 6px rgba(46,204,113,.45)}
+.status-pill.amber{border-color:#e6ad43;color:#e6ad43;box-shadow:0 0 6px rgba(230,173,67,.45)}
+.status-pill.red{border-color:#e74c3c;color:#e74c3c;box-shadow:0 0 6px rgba(231,76,60,.45)}
+.ctl-section-header{display:flex;justify-content:space-between;align-items:center;font-size:9px;font-family:var(--mono);font-weight:700;color:#888;letter-spacing:.5px;margin-top:3px;margin-bottom:2px;border-bottom:1px solid #222;padding-bottom:2px}
+.ctl-section-header span:first-child{color:#aaa}
+.ctl-status-val{font-size:9px;font-weight:700}
+.ctl-status-val.disarmed{color:#e74c3c}.ctl-status-val.armed{color:#2ecc71}.ctl-status-val.info{color:#5dade2}
+.ctl-btn-row{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.b-arm{background:linear-gradient(#2ecc71,#27ae60)!important;border-color:#27ae60!important;color:#fff!important;text-shadow:0 1px 2px #000}
+.b-arm:hover:not(:disabled){background:linear-gradient(#39dc7e,#2ecc71)!important}
+.b-disarm{background:linear-gradient(#4a4a4a,#2b2b2b)!important;border-color:#555!important;color:#ddd!important}
+.b-disarm:hover:not(:disabled){background:linear-gradient(#5a5a5a,#363636)!important}
+.b-kill{background:linear-gradient(#e74c3c,#c0392b)!important;border-color:#c0392b!important;color:#fff!important;text-shadow:0 1px 2px #000}
+.b-kill:hover:not(:disabled){background:linear-gradient(#ec6456,#d63031)!important}
+.b-flight-action{background:linear-gradient(#2980b9,#1f618d)!important;border-color:#2471a3!important;color:#fff!important}
+.b-flight-action:hover:not(:disabled){background:linear-gradient(#3498db,#2980b9)!important}
+.b-hold{background:linear-gradient(#f39c12,#d68910)!important;border-color:#d68910!important;color:#fff!important;text-shadow:0 1px 2px #000}
+.b-hold:hover:not(:disabled){background:linear-gradient(#f5b041,#f39c12)!important}
+.mode-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.mode-btn{height:20px;font:9px var(--mono);font-weight:700;border:1px solid #555;border-radius:2px;background:linear-gradient(#333,#181818);color:#bbb;padding:0 2px;white-space:nowrap}
+.mode-btn:hover:not(:disabled){background:linear-gradient(#444,#252525);color:#fff}
+.mode-btn.active{border-color:#4a97e8;color:#fff;background:linear-gradient(#2471a3,#154360);box-shadow:0 0 6px rgba(74,151,232,.6)}
+.seq-action-row{display:flex;gap:5px;margin-bottom:6px}.seq-action-row>*{flex:1}
+.b-step-run{height:18px;padding:0 6px;font-size:9.5px;font-family:var(--mono);background:linear-gradient(#3a3a3a,#1f1f1f);border:1px solid #777;border-radius:3px;color:#eee;display:inline-flex;align-items:center;gap:3px;flex:none;margin-left:6px}
+.b-step-run:hover:not(:disabled){background:linear-gradient(#4d4d4d,#2a2a2a);border-color:#999;color:#fff}
 .top-divider{width:1px;height:12px;background:#858585}.clock{font:10px var(--mono)}
 .main-grid{display:grid;grid-template-columns:var(--lw) minmax(220px,.7fr) minmax(300px,1fr) minmax(0,1.6fr);grid-template-rows:minmax(0,1fr) var(--bh);gap:3px;padding:3px;min-height:0;overflow:hidden}
 .leftcol{grid-area:1/1;display:flex;flex-direction:column;gap:3px;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#555 #000}
@@ -122,34 +148,58 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000
 <div class="app" id="app">
 <header class="titlebar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">NIDAR AirMouse Ground Control Station</span>
 <div class="top-status" aria-label="Connection status">
-<span id="linkTop"><i class="status-led amber" id="linkLed"></i>NO LINK</span><span class="top-divider"></span>
+<span class="status-pill amber" id="connStatusPill"><i class="status-led amber"></i>SIMULATION</span><span class="top-divider"></span>
 <span id="flightStatus"><i class="status-led green"></i>DISARMED</span><span class="top-divider"></span>
 <span class="gps-label"><i class="status-led amber"></i>GPS-DENIED · INDOOR</span><span class="top-divider"></span>
-<span id="modeTop"><i class="status-led amber"></i>SIM</span><span class="clock" id="clock">00:00:00</span></div></header>
+<span class="clock" id="clock">00:00:00</span></div></header>
 
 <main class="main-grid" aria-label="Ground control dashboard">
 <div class="leftcol">
 <section class="panel" aria-label="Control"><div class="ph"><span>Control</span><span class="tg" id="statusTag">READY</span></div>
-<div class="pb ctl"><div class="conn" id="ctlConn">Simulation · UAV-01 (no aircraft)</div>
+<div class="pb ctl">
 <button class="b act" id="startBtn" type="button"><span aria-hidden="true">▶</span> Start Mission</button>
 <div class="btnrow"><button class="b" id="abortBtn" type="button"><span aria-hidden="true" style="color:#ff6b6b">■</span> Abort</button><button class="b" id="cfgBtn" type="button">Config…</button></div>
-<div class="btnrow"><select id="quickSrc" aria-label="Data source"><option value="sim">SIM (demo)</option><option value="ws">LIVE (backend)</option></select><button class="b" id="quickSet" type="button">Set Source</button></div>
+
+<div class="ctl-section-header"><span>MOTORS &amp; SAFETY</span><strong class="ctl-status-val disarmed" id="armStatusHdr">DISARMED</strong></div>
+<div class="ctl-btn-row">
+<button class="b b-arm" id="armBtn" type="button" title="Arm motors (with confirmation)">⚡ Arm</button>
+<button class="b b-disarm" id="disarmBtn" type="button" title="Disarm motors (with confirmation)">❚❚ Disarm</button>
+<button class="b b-kill" id="killBtn" type="button" title="Immediate emergency motor kill">⬡ Kill</button>
+</div>
+
+<div class="ctl-section-header"><span>FLIGHT ACTIONS</span><strong class="ctl-status-val info">1.2M HOVER</strong></div>
+<div class="ctl-btn-row">
+<button class="b b-flight-action" id="takeoffBtn" type="button" title="Takeoff to 1.2m default hover altitude">▲ Takeoff</button>
+<button class="b b-flight-action" id="landBtn" type="button" title="Command autonomous vertical landing">▼ Land</button>
+<button class="b b-hold" id="holdBtn" type="button" title="Command immediate position hold (BRAKE)">✋ Hold</button>
+</div>
+
+<div class="ctl-section-header"><span>FLIGHT MODE</span><strong class="ctl-status-val info" id="modeStatusHdr">BRAKE</strong></div>
+<div class="mode-grid" id="modeGrid">
+<button type="button" class="mode-btn active" data-mode="BRAKE">BRAKE</button>
+<button type="button" class="mode-btn" data-mode="GUIDED">GUIDED</button>
+<button type="button" class="mode-btn" data-mode="AUTO">AUTO</button>
+<button type="button" class="mode-btn" data-mode="LOITER">LOITER</button>
+<button type="button" class="mode-btn" data-mode="ALT_HOLD">ALT_HOLD</button>
+<button type="button" class="mode-btn" data-mode="STAB">STAB</button>
+<button type="button" class="mode-btn" data-mode="LAND">LAND</button>
+<button type="button" class="mode-btn" data-mode="RTL">RTL</button>
+</div>
+
 <div class="stline"><span class="state-marker" id="stateMarker"></span><span id="stateText">Ready for mission.</span></div>
 <div class="state-helper" id="stateHelper">Waiting for operator start.</div>
-<div class="state-meta"><span>Readiness</span><strong id="readyTxt">SIM READY</strong></div>
-<div class="state-meta"><span>Safety</span><strong id="safeTxt">ABORT AVAILABLE (SIM)</strong></div></div></section>
+<div class="state-meta"><span>Readiness</span><strong id="readyTxt">READY TO COMMAND</strong></div>
+<div class="state-meta"><span>Safety</span><strong id="safeTxt">DISARMED · SAFE</strong></div></div></section>
 
 <section class="panel" aria-label="Status details"><div class="ph"><span>Status Details</span><span class="tg" id="telSrc">SIMULATED</span></div>
 <div class="pb">
+<div class="srow"><label>Mode</label><div class="metric-value" id="modeValue">STABILIZE</div></div>
 <div class="srow"><label>Altitude</label><div class="metric-value"><span><b id="altitude">0.0</b> m</span></div></div>
 <div class="srow"><label>Speed</label><div class="metric-value"><span><b id="speed">0.0</b> m/s</span></div></div>
 <div class="srow"><label>Battery</label><div class="metric-value bar"><i class="fill" id="batFill"></i><span><b id="voltage">16.1</b> V · <b id="batPct">≈84%</b></span></div></div>
-<div class="srow"><label>Link</label><div class="metric-value green bar"><i class="fill" id="linkMeter" style="width:98%"></i><span id="linkValue">98<small>%</small></span></div></div>
-<div class="srow"><label>Mode</label><div class="metric-value" id="modeValue">STABILIZE</div></div>
 <div class="srow"><label>Attitude</label><div class="tri"><div class="metric-value" id="hdgVal" title="Heading">000°</div><div class="metric-value" id="pitVal" title="Pitch">0°</div><div class="metric-value" id="rolVal" title="Roll">0°</div></div></div>
 <div class="srow"><label>GPS</label><div class="metric-value muted">N/A</div></div>
 <div class="srow"><label>Pose</label><div class="metric-value" id="poseVal">N/A</div></div>
-<div class="srow"><label>Data</label><div class="metric-value" id="dataVal">SIM</div></div>
 <div class="left-note" id="leftNote">GPS is unavailable indoors. All values shown are simulated interface data, not a live aircraft link.</div></div></section>
 
 
@@ -168,7 +218,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000
 </div></section>
 </div>
 
-<section class="panel" aria-label="Unmanned systems"><div class="ph"><span>Unmanned Systems</span><span class="tg" id="modeTag">SIM MODE</span></div>
+<section class="panel" aria-label="Unmanned systems"><div class="ph"><span>Unmanned Systems</span><span class="tg" id="modeTag">UAV-01</span></div>
 <div class="pb"><div class="vcard"><div class="vleft"><div class="badge">U</div><div class="vbat"><i id="vbatFill"></i></div><span class="vpct" id="vbatTxt">84%</span></div>
 <div class="vright"><div class="vname">UAV-01</div><div class="vsub">Indoor Search &amp; Mapping</div>
 <div class="vline"><span>Armed status</span><strong id="armedState">DISARMED</strong></div><div class="vline"><span>Mission time</span><strong id="missionElapsed">00:00</strong></div><svg class="instrument" viewBox="0 0 240 148" role="img" aria-label="Artificial horizon showing level flight, zero ground speed and stabilized mode">
@@ -197,10 +247,14 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000
 
 <section class="panel" aria-label="Mission sequence"><div class="ph"><span>Mission Sequence</span><span class="tg" id="stepCount">0 / 4</span></div>
 <div class="pb">
-<div class="sequence-row active" id="step1"><i class="chk"></i><span class="sequence-number">1</span><span class="sequence-name">Launch &amp; initialise</span><span class="sequence-note">READY</span></div>
-<div class="sequence-row" id="step2"><i class="chk"></i><span class="sequence-number">2</span><span class="sequence-name">Explore maze</span><span class="sequence-note">WAIT</span></div>
-<div class="sequence-row" id="step3"><i class="chk"></i><span class="sequence-number">3</span><span class="sequence-name">Locate survivors</span><span class="sequence-note">WAIT</span></div>
-<div class="sequence-row" id="step4"><i class="chk"></i><span class="sequence-number">4</span><span class="sequence-name">Return &amp; exit</span><span class="sequence-note">WAIT</span></div></div></section>
+<div class="seq-action-row">
+<button class="b act" id="nextStageBtn" type="button">Next Stage ▶</button>
+<button class="b" id="resetStageBtn" type="button">Reset ↺</button>
+</div>
+<div class="sequence-row active" id="step1"><i class="chk"></i><span class="sequence-number">1</span><span class="sequence-name">Launch &amp; initialise</span><span class="sequence-note">READY</span><button type="button" class="b-step-run" data-stage="1">▶ Run</button></div>
+<div class="sequence-row" id="step2"><i class="chk"></i><span class="sequence-number">2</span><span class="sequence-name">Explore maze</span><span class="sequence-note">WAIT</span><button type="button" class="b-step-run" data-stage="2">▶ Run</button></div>
+<div class="sequence-row" id="step3"><i class="chk"></i><span class="sequence-number">3</span><span class="sequence-name">Locate survivors</span><span class="sequence-note">WAIT</span><button type="button" class="b-step-run" data-stage="3">▶ Run</button></div>
+<div class="sequence-row" id="step4"><i class="chk"></i><span class="sequence-number">4</span><span class="sequence-name">Return &amp; exit</span><span class="sequence-note">WAIT</span><button type="button" class="b-step-run" data-stage="4">▶ Run</button></div></div></section>
 
 <section class="panel" id="survivorPanel" aria-label="Survivor locations" tabindex="-1"><div class="ph"><span>Survivors</span><span class="tg" id="survivorCount">0 / 6 FOUND</span></div>
 <div class="pb" id="survList"></div><div class="pfoot"><button class="b" id="svDetailBtn" type="button">Details…</button></div></section>
@@ -210,7 +264,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000
 <div class="pfoot"><span class="hint">Newest first · stored in this browser</span><button class="b" id="logExport" type="button">Export .txt</button><button class="b" id="logClear" type="button">Clear all</button></div></section>
 </main>
 
-<footer class="bottom-bar"><div class="bottom-left"><span class="bottom-live" id="readyBar"><i class="status-led green"></i> UI READY</span><span id="srcBar">DATA: SIMULATION</span><span id="linkBar">LINK: NONE</span></div><div class="bottom-right"><span id="timerLabel">ELAPSED 00:00</span><span id="sysBar">SYSTEM: SIM READY</span><span>NIDAR GCS · LOCAL PROTOTYPE</span></div></footer>
+<footer class="bottom-bar"><div class="bottom-left"><span class="bottom-live" id="readyBar"><i class="status-led green"></i> UI READY</span></div><div class="bottom-right"><span id="timerLabel">ELAPSED 00:00</span><span id="sysBar">SYSTEM: DISARMED · SAFE</span><span>NIDAR GCS · v1.0</span></div></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -277,25 +331,47 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000
  function setBattery(v,pct){battery=v;$('voltage').textContent=v.toFixed(1);
   $('batPct').textContent=pct!=null?Math.round(pct)+'%':live?'N/A':'≈'+Math.max(0,Math.min(100,Math.round((v-CRIT_V)/(16.8-CRIT_V)*100)))+'%';
   paintBat(v);setAlert('batt',v<=CRIT_V?'crit':v<=LOW_V?'warn':'ok',v<=CRIT_V?'CRITICAL '+v.toFixed(1)+' V':v<=LOW_V?'LOW '+v.toFixed(1)+' V':v.toFixed(1)+' V'+(live?'':' (SIM)'))}
- function setArmed(a){$('armedState').textContent=a?(live?'ARMED':'ARMED · SIM'):'DISARMED';$('armedState').style.color=a?'#48B779':'';$('flightStatus').innerHTML=led(a?'green':'green')+(a?(live?'ARMED':'SIM ACTIVE'):'DISARMED')}
+ function setArmed(a){$('armedState').textContent=a?(live?'ARMED':'ARMED · SIM'):'DISARMED';$('armedState').style.color=a?'#48B779':'';$('flightStatus').innerHTML=led(a?'green':'red')+(a?(live?'ARMED':'SIM ACTIVE'):'DISARMED');const hdr=$('armStatusHdr');if(hdr){hdr.textContent=a?'ARMED':'DISARMED';hdr.className='ctl-status-val '+(a?'armed':'disarmed')}$('safeTxt').textContent=a?'ARMED · MOTORS LIVE':'DISARMED · SAFE';$('sysBar').textContent='SYSTEM: '+(a?'ARMED · MOTORS LIVE':'DISARMED · SAFE')}
  function setHorizon(p,r,h,m){p=+p||0;r=+r||0;$('hzMove').setAttribute('transform','rotate('+(-r)+' 120 75) translate(0 '+(p*2).toFixed(1)+')');$('hzPit').textContent='PIT '+Math.round(p)+'°';$('hzHdg').textContent='HDG '+pad(0)+String(Math.round(h||0)).padStart(3,'0').slice(-3)+'°';if(m)$('hzMode').textContent=m}
  function resetTel(){const L=live,d=(id,a,b)=>$(id).textContent=L?a:b;
   d('altitude','—','0.0');d('speed','—','0.0');d('voltage','—','16.1');d('hdgVal','—','000°');d('pitVal','—','0°');d('rolVal','—','0°');d('batPct','—','≈84%');d('poseVal','N/A','N/A');d('modeValue','—','STABILIZE');
-  $('linkValue').innerHTML=L?'—':'98<small>%</small>';$('linkMeter').style.width=L?'0%':'98%';
   $('armedState').textContent=L?'UNKNOWN':'DISARMED';$('armedState').style.color='';$('flightStatus').innerHTML=led(L?'amber':'green')+(L?'NO DATA':'DISARMED');
-  setHorizon(0,0,0,L?'—':'STABILIZE');$('dataVal').textContent=L?'NO DATA':'SIM';$('dataVal').className='metric-value '+(L?'amber':'');
+  setHorizon(0,0,0,L?'—':'STABILIZE');
   if(!L)battery=16.1;paintBat(L?null:16.1);setAlert('batt',L?'idle':'ok',L?'NO DATA':'16.1 V (SIM)')}
+ function updateConnPill(s){const p=$('connStatusPill');if(!p)return;
+  if(!live){p.className='status-pill amber';p.innerHTML=led('amber')+'SIMULATION';return}
+  if(s==='connecting'){p.className='status-pill amber';p.innerHTML=led('amber')+'LIVE: CONNECTING...'}
+  else if(s==='ok'){p.className='status-pill green';p.innerHTML=led('green')+'LIVE: CONNECTED'}
+  else if(s==='stale'){p.className='status-pill amber';p.innerHTML=led('amber')+'LIVE: STALE'}
+  else{p.className='status-pill red';p.innerHTML=led('red')+'LIVE: LINK LOST'}}
  function setMode(l){const changed=l!==live;live=l;document.body.classList.toggle('live',l);
-  $('modeTop').innerHTML=led(l?'green':'amber')+(l?'LIVE':'SIM');$('modeTag').textContent=l?'LIVE LINK':'SIM MODE';$('telSrc').textContent=l?'LIVE · BACKEND':'SIMULATED';
+  $('telSrc').textContent=l?'TELEMETRY':'SIMULATED';
   $('leftNote').textContent=l?'GPS is unavailable indoors. Values are shown only when received from the vehicle backend; "—" means no data.':'GPS is unavailable indoors. All values shown are simulated interface data, not a live aircraft link.';
-  $('srcBar').textContent='DATA: '+(l?'LIVE BACKEND':'SIMULATION');$('sysBar').textContent='SYSTEM: '+(l?'AWAITING LINK':'SIM READY');
-  $('readyTxt').textContent=l?'AWAITING LINK':'SIM READY';$('safeTxt').textContent=l?'ABORT VIA BACKEND':'ABORT AVAILABLE (SIM)';
-  setAlert('ready',l?'warn':'ok',l?'AWAITING LINK':'READY (SIM)');setAlert('abort',l?'warn':'ok',l?'VIA BACKEND':'AVAILABLE (SIM)');
-  if(changed||!lastData)resetTel();updateCamera();updateLink(l?(ws&&ws.readyState===1?'ok':'none'):'none')}
- function updateLink(s){$('ctlConn').textContent=!live?'Simulation · UAV-01 (no aircraft)':s==='ok'?'Connected to backend · UAV-01':s==='lost'?'Link lost · UAV-01':'Awaiting backend link';const m={none:['NO LINK','amber'],ok:['LINK OK','green'],lost:['LINK LOST','red']}[s];
-  $('linkTop').innerHTML=led(m[1])+m[0];$('linkBar').textContent='LINK: '+(s==='ok'?'OK':s==='lost'?'LOST':'NONE');
-  setAlert('comms',s==='ok'?'ok':s==='lost'?'crit':'idle',s==='ok'?'CONNECTED':s==='lost'?'LINK LOST':live?'NO LINK':'NO LINK (SIM)');
-  if(live)$('sysBar').textContent='SYSTEM: '+(s==='ok'?'LINK OK':s==='lost'?'LINK LOST':'AWAITING LINK')}
+  $('sysBar').textContent='SYSTEM: DISARMED · SAFE';
+  $('readyTxt').textContent=l?'READY TO COMMAND':'SIM READY';$('safeTxt').textContent='DISARMED · SAFE';
+  setAlert('ready',l?'warn':'ok',l?'READY TO COMMAND':'READY (SIM)');setAlert('abort',l?'warn':'ok',l?'VIA BACKEND':'AVAILABLE (SIM)');
+  if(changed||!lastData)resetTel();updateCamera();updateConnPill(l?(ws&&ws.readyState===1?'ok':'lost'):'none')}
+ function updateLink(s){updateConnPill(s);setAlert('comms',s==='ok'?'ok':s==='lost'?'crit':'idle',s==='ok'?'CONNECTED':s==='lost'?'LINK LOST':live?'NO LINK':'NO LINK (SIM)')}
+ function updateActiveModeBtn(mode){const m=(mode||'').toUpperCase();const hdr=$('modeStatusHdr');if(hdr)hdr.textContent=m||'BRAKE';document.querySelectorAll('.mode-btn').forEach(btn=>{const bMode=btn.dataset.mode;btn.classList.toggle('active',bMode===m||(bMode==='STAB'&&m==='STABILIZE'))})}
+ function sendCmd(cmdObj){
+  if(live){const sent=send(cmdObj);if(sent){log('Command sent: '+cmdObj.cmd+(cmdObj.mode?' ('+cmdObj.mode+')':'')+(cmdObj.action?' ('+cmdObj.action+')':''),'INFO')}else{log('Command failed (no link): '+cmdObj.cmd,'WARN');toast('Failed: '+cmdObj.cmd+' (No link)')}}
+  else{
+   if(cmdObj.cmd==='arm')setArmed(true);
+   else if(cmdObj.cmd==='disarm'||cmdObj.cmd==='kill')setArmed(false);
+   else if(cmdObj.cmd==='takeoff'){setArmed(true);$('modeValue').textContent='GUIDED';updateActiveModeBtn('GUIDED');$('altitude').textContent=(cmdObj.altitude||1.2).toFixed(1)}
+   else if(cmdObj.cmd==='land'){$('modeValue').textContent='LAND';updateActiveModeBtn('LAND')}
+   else if(cmdObj.cmd==='hold'){$('modeValue').textContent='BRAKE';updateActiveModeBtn('BRAKE')}
+   else if(cmdObj.cmd==='mode'){$('modeValue').textContent=cmdObj.mode;updateActiveModeBtn(cmdObj.mode)}
+   else if(cmdObj.cmd==='start_mission')beginRun(true);
+   else if(cmdObj.cmd==='abort')confirmAbort();
+   else if(cmdObj.cmd==='sequence'){
+    if(cmdObj.action==='next')setStage(Math.min(4,step+1));
+    else if(cmdObj.action==='reset')setStage(1);
+    else if(cmdObj.action==='step')setStage(cmdObj.stage);
+   }
+   log('[SIM] Command: '+cmdObj.cmd,'INFO');
+  }
+ }
  // ---- mission control ----
  function startTicker(){stopTicker();elapsed=0;timer=setInterval(()=>{elapsed++;const t=et();$('timerLabel').textContent='ELAPSED '+t;$('missionElapsed').textContent=t;if(!live)simStep()},1000)}
  function stopTicker(){if(timer){clearInterval(timer);timer=null}}
@@ -312,20 +388,21 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000
  function endUi(label){stopTicker();running=false;$('startBtn').disabled=false;$('startBtn').innerHTML='<span aria-hidden="true">▶</span> '+label}
  function finishRun(msg){endUi(live?'Start Mission':'Restart Demo');setStage(5);setStatus('COMPLETE',msg,live?'Reported by backend.':'Simulated · no aircraft involved.');setAlert('mission','ok','COMPLETE'+(live?'':' (SIM)'));setAlert('ready','ok','MISSION COMPLETED');
   $('readyTxt').textContent='COMPLETE';if(!live){setArmed(false);$('altitude').textContent='0.0';$('speed').textContent='0.0'}log(msg);toast(msg)}
- function startMission(){if(running)return;
-  if(live){if(!send({type:'cmd',cmd:'start'})){toast('No vehicle link — start not sent');log('Start not sent: no vehicle link','WARN');return}
-   setStatus('PENDING','Start command sent.','Waiting for the backend to report mission state.');log('Start command sent to backend');return}
-  beginRun(true)}
+ function startMission(){if(running)return;sendCmd({type:'command',cmd:'start_mission'})}
  function confirmAbort(){abortPending=false;clearTimeout(abortTimer);endUi(live?'Start Mission':'Restart Demo');setStage(step,'ABORTED');setAlert('abort','crit','CONFIRMED');setAlert('mission','crit','ABORTED');
   setStatus('ABORTED','Abort confirmed.',live?'Confirmed by vehicle backend.':'Simulated stop · no aircraft involved.');$('readyTxt').textContent='ABORTED';log('Abort confirmed'+(live?'':' (simulation)'),'WARN')}
- function abortMission(){
-  if(!live){if(!running&&step===1&&!timer){toast('Simulation not running');return}$('modeValue').textContent='SAFE STOP';$('altitude').textContent='0.0';$('speed').textContent='0.0';setArmed(false);$('flightStatus').innerHTML=led('red')+'ABORTED (SIM)';$('mapState').textContent='MISSION STOPPED';confirmAbort();toast('Simulation stopped — abort selected');return}
-  const sent=send({type:'cmd',cmd:'abort'});let http=false;
-  if(cfg.abortUrl){http=true;fetch(cfg.abortUrl,{method:'POST'}).then(r=>log('Abort HTTP '+r.status,r.ok?'INFO':'ERROR')).catch(e=>log('Abort HTTP failed: '+e.message,'ERROR'))}
-  if(!sent&&!http){setAlert('abort','crit','NOT SENT · NO LINK');$('safeTxt').textContent='ABORT NOT SENT';toast('ABORT NOT SENT — no vehicle link');log('Abort NOT sent: no vehicle link','ERROR');return}
-  abortPending=true;setAlert('abort','warn','SENT · UNCONFIRMED');$('safeTxt').textContent='ABORT SENT · UNCONFIRMED';setStatus('ABORTING','Abort sent — awaiting confirmation.','Vehicle stop is NOT confirmed yet.');log('Abort command sent; awaiting confirmation','WARN');toast('Abort sent — not yet confirmed');
-  clearTimeout(abortTimer);abortTimer=setTimeout(()=>{if(abortPending){setAlert('abort','crit','NO CONFIRMATION');$('safeTxt').textContent='ABORT UNCONFIRMED';log('Abort unconfirmed after 5 s','ERROR')}},5000)}
+ function abortMission(){sendCmd({type:'command',cmd:'abort'})}
  $('startBtn').addEventListener('click',startMission);$('abortBtn').addEventListener('click',abortMission);
+ $('armBtn').addEventListener('click',()=>{if(confirm('CONFIRM COMMAND: Arm drone motors?'))sendCmd({type:'command',cmd:'arm'})});
+ $('disarmBtn').addEventListener('click',()=>{if(confirm('CONFIRM COMMAND: Disarm drone motors?'))sendCmd({type:'command',cmd:'disarm'})});
+ $('killBtn').addEventListener('click',()=>{sendCmd({type:'command',cmd:'kill'})});
+ $('takeoffBtn').addEventListener('click',()=>{sendCmd({type:'command',cmd:'takeoff',altitude:1.2})});
+ $('landBtn').addEventListener('click',()=>{sendCmd({type:'command',cmd:'land'})});
+ $('holdBtn').addEventListener('click',()=>{sendCmd({type:'command',cmd:'hold'})});
+ document.querySelectorAll('.mode-btn').forEach(b=>b.addEventListener('click',()=>sendCmd({type:'command',cmd:'mode',mode:b.dataset.mode})));
+ $('nextStageBtn').addEventListener('click',()=>sendCmd({type:'command',cmd:'sequence',action:'next'}));
+ $('resetStageBtn').addEventListener('click',()=>sendCmd({type:'command',cmd:'sequence',action:'reset'}));
+ document.querySelectorAll('.b-step-run').forEach(b=>b.addEventListener('click',()=>sendCmd({type:'command',cmd:'sequence',action:'step',stage:+b.dataset.stage})));
  // ---- survivors ----
  const sTxt=s=>s.loc?'LOCALISED':s.det?'DETECTED':'NOT DETECTED';
  const confTxt=s=>s.conf==null?'—':Math.round(s.conf<=1?s.conf*100:s.conf)+'%';
@@ -377,12 +454,12 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000
  function send(o){if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}return false}
  function applyTel(m){lastData=Date.now();setStale(false);
   if(m.alt!=null)$('altitude').textContent=(+m.alt).toFixed(1);if(m.speed!=null)$('speed').textContent=(+m.speed).toFixed(1);
-  if(m.voltage!=null)setBattery(+m.voltage,m.battPct);if(m.mode)$('modeValue').textContent=String(m.mode);
+  if(m.voltage!=null)setBattery(+m.voltage,m.battPct);if(m.mode){$('modeValue').textContent=String(m.mode);updateActiveModeBtn(m.mode)}
   if(m.link!=null){$('linkValue').innerHTML=Math.round(m.link)+'<small>%</small>';$('linkMeter').style.width=Math.max(0,Math.min(100,m.link))+'%'}
   if(m.armed!=null)setArmed(!!m.armed);
   if(m.heading!=null)$('hdgVal').textContent=String(Math.round(m.heading)).padStart(3,'0')+'°';if(m.pitch!=null)$('pitVal').textContent=Math.round(m.pitch)+'°';if(m.roll!=null)$('rolVal').textContent=Math.round(m.roll)+'°';
   setHorizon(m.pitch,m.roll,m.heading,m.mode)}
- function setStale(on){if(!live)return;$('dataVal').textContent=on?'STALE':'LIVE';$('dataVal').className='metric-value '+(on?'amber':'green');if(on&&ws&&ws.readyState===1)setAlert('comms','warn','STALE DATA')}
+ function setStale(on){if(!live)return;updateConnPill(on?'stale':'ok');if(on&&ws&&ws.readyState===1)setAlert('comms','warn','STALE DATA')}
  setInterval(()=>{if(live&&ws&&ws.readyState===1&&lastData&&Date.now()-lastData>3000)setStale(true)},1000);
  function handle(m){if(!m||typeof m!=='object')return;
   switch(m.type){
@@ -393,9 +470,10 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000
    case'camera':setCamera(m.url);break;
    case'map':setMap(m);break;
    case'alert':if(ALERTS.some(a=>a[0]===m.key))setAlert(m.key,m.level||'warn',String(m.text||''));break;
-   case'ack':if(m.cmd==='abort'&&m.ok)confirmAbort();else if(m.ok===false){log('Command '+m.cmd+' rejected','ERROR');toast('Command rejected: '+m.cmd)}break;
+   case'ack':if(m.cmd==='abort'&&m.ok)confirmAbort();else if(m.ok===false){log('Command '+m.cmd+' rejected','ERROR');toast('Command rejected: '+m.cmd)}else if(m.ok){log('Command acknowledged: '+m.cmd,'INFO')}break;
    case'mission':
-    if(m.state==='ACTIVE'){if(!running)beginRun(false);if(m.stage)setStage(+m.stage)}
+    if(m.state==='READY'){endUi('Start Mission');setStage(1);setStatus('READY','Ready for mission.','Waiting for operator start.');log('Mission reset')}
+    else if(m.state==='ACTIVE'){if(!running)beginRun(false);if(m.stage)setStage(+m.stage)}
     else if(m.state==='COMPLETE')finishRun('Mission completed.');
     else if(m.state==='FAILED'){endUi('Start Mission');setStage(step,true);setStatus('FAILED',m.text||'Mission failed.','Reported by backend.');setAlert('mission','crit','FAILED');log('Mission failed','ERROR')}
     else if(m.state==='ABORTED')confirmAbort();
@@ -403,13 +481,13 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000
    default:log('Unknown message type: '+m.type,'WARN')}}
  function disconnect(){if(ws){const w=ws;ws=null;try{w.close()}catch(e){}}}
  function connect(){disconnect();
-  if(cfg.source!=='ws'){$('connStatus').textContent='SIM · NO CONNECTION';return}
-  let w;try{w=new WebSocket(cfg.wsUrl)}catch(e){log('Invalid WebSocket URL: '+e.message,'ERROR');$('connStatus').textContent='INVALID URL';return}
-  ws=w;$('connStatus').textContent='CONNECTING…';
+  if(cfg.source!=='ws'){$('connStatus').textContent='SIM · NO CONNECTION';updateConnPill('sim');return}
+  let w;try{w=new WebSocket(cfg.wsUrl)}catch(e){log('Invalid WebSocket URL: '+e.message,'ERROR');$('connStatus').textContent='INVALID URL';updateConnPill('lost');return}
+  ws=w;$('connStatus').textContent='CONNECTING…';updateConnPill('connecting');
   w.onopen=()=>{if(ws!==w)return;updateLink('ok');$('connStatus').textContent='CONNECTED';lastData=Date.now();log('Connected to '+cfg.wsUrl);setAlert('ready','warn','LINK OK · AWAITING STATE')};
   w.onmessage=ev=>{try{handle(JSON.parse(ev.data))}catch(e){log('Bad message: '+e.message,'WARN')}};
   w.onclose=()=>{if(ws!==w)return;updateLink('lost');$('connStatus').textContent='DISCONNECTED';log('Link closed','WARN');if(running)setStatus('LINK LOST','Communication link lost.','Mission state unknown.')};
-  w.onerror=()=>{if(ws===w)log('WebSocket error','ERROR')}}
+  w.onerror=()=>{if(ws===w){log('WebSocket error','ERROR');updateConnPill('lost')}}}
  // ---- navigation / config ----
  $('cfgBtn').addEventListener('click',()=>{fillCfg();syncQuick();$('cfgDlg').showModal()});
  $('svDetailBtn').addEventListener('click',()=>$('svDlg').showModal());

@@ -4,26 +4,18 @@ import { formatElapsed } from '../utils/format.js';
 
 /**
  * BottomBar — status bar at the bottom of the GCS.
- * Mirrors .bottom-bar from nidar_gcs.html.
+ * Mirrors .bottom-bar from nidar_gcs.html with clean layout.
  */
 export default function BottomBar() {
-  const { config, connection, mission } = useGcsStore();
-  const isLive = config.source === 'ws';
-  const { linkState } = connection;
-
-  const srcLabel = isLive ? 'LIVE BACKEND' : 'SIMULATION';
-
-  const linkLabel =
-    linkState === 'ok'   ? 'OK'   :
-    linkState === 'lost' ? 'LOST' : 'NONE';
+  const { telemetry, mission } = useGcsStore();
 
   const sysLabel =
     mission.state === 'ACTIVE'  ? 'MISSION ACTIVE'  :
     mission.state === 'COMPLETE'? 'MISSION COMPLETE' :
     mission.state === 'ABORTED' ? 'MISSION ABORTED'  :
     mission.state === 'FAILED'  ? 'MISSION FAILED'   :
-    isLive                      ? (linkState === 'ok' ? 'LINK OK' : 'AWAITING LINK')
-                                : 'SIM READY';
+    telemetry.armed             ? 'ARMED · MOTORS LIVE' :
+                                  'DISARMED · SAFE';
 
   const elapsed = mission.state === 'ACTIVE' || mission.elapsed > 0
     ? `ELAPSED ${formatElapsed(mission.elapsed)}`
@@ -36,8 +28,6 @@ export default function BottomBar() {
           <i className="status-led green" />
           UI READY
         </span>
-        <span id="srcBar">DATA: {srcLabel}</span>
-        <span id="linkBar">LINK: {linkLabel}</span>
       </div>
       <div className="bottom-right">
         <span id="timerLabel">{elapsed}</span>

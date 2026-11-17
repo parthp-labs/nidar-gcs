@@ -1,18 +1,16 @@
 import React from 'react';
 import useGcsStore from '../../hooks/useGcsStore.js';
 import MetricRow from '../ui/MetricRow.jsx';
-import { pad3, fmtVal, confTxt } from '../../utils/format.js';
+import { pad3, fmtVal } from '../../utils/format.js';
 
 const LOW_V  = 14.4;
 const CRIT_V = 13.6;
 
 /**
- * StatusPanel — aircraft telemetry details.
+ * StatusPanel — aircraft telemetry details with clean telemetry metrics.
  */
 export default function StatusPanel() {
-  const { config, telemetry, pose, connection } = useGcsStore();
-  const isLive = config.source === 'ws';
-  const { stale } = connection;
+  const { telemetry, pose } = useGcsStore();
 
   const t = telemetry;
 
@@ -32,18 +30,6 @@ export default function StatusPanel() {
   const pitTxt = t.pitch != null ? `P: ${Math.round(t.pitch)}°` : 'P: —';
   const rolTxt = t.roll != null ? `R: ${Math.round(t.roll)}°` : 'R: —';
 
-  // Link connection & quality
-  const isConnected = t.connected ?? (connection.linkState === 'ok' && !stale);
-  const linkPct = t.link ?? (isConnected ? 100 : null);
-  const linkFillClass =
-    !isConnected ? 'crit' :
-    linkPct != null && linkPct < 40 ? 'crit' :
-    linkPct != null && linkPct < 70 ? 'warn' : 'green';
-
-  // Data quality indicator
-  const dataColor = stale ? 'amber' : (t.mode != null ? 'green' : '');
-  const dataLabel = stale ? 'STALE' : t.mode != null ? 'LIVE' : 'NO DATA';
-
   // Note at bottom
   const leftNote =
     'GPS is unavailable indoors. Values shown only when received from the vehicle backend; "—" means no data.';
@@ -52,26 +38,9 @@ export default function StatusPanel() {
     <section className="panel" aria-label="Status details">
       <div className="ph">
         <span>Status Details</span>
-        <span className="tg" id="telSrc">LIVE · BACKEND</span>
+        <span className="tg" id="telSrc">TELEMETRY</span>
       </div>
       <div className="pb">
-        {/* Link quality */}
-        <div className="srow">
-          <label>Link</label>
-          <div className={`metric-value bar${isConnected ? ' green' : (linkFillClass ? ' ' + linkFillClass : '')}`}>
-            <i className={`fill ${linkFillClass}`}
-               style={{ width: `${linkPct ?? (isConnected ? 100 : 0)}%` }} />
-            <span id="linkValue" style={{ color: isConnected ? '#48B779' : '' }}>
-              {linkPct != null ? <>{linkPct}<small>%</small></> : isConnected ? 'CONNECTED' : '—'}
-            </span>
-          </div>
-        </div>
-
-        {/* Data quality */}
-        <MetricRow label="Data">
-          <div className={`metric-value ${dataColor}`} id="dataVal">{dataLabel}</div>
-        </MetricRow>
-
         <MetricRow label="Mode">
           <div className="metric-value" id="modeValue">{t.mode ?? '—'}</div>
         </MetricRow>
