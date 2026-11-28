@@ -17,18 +17,32 @@ export default function ConfigDialog({ open, onClose }) {
   const showGridRef   = useRef(null);
   const showLabelsRef = useRef(null);
   const dimMapRef     = useRef(null);
+  const takeoffAltRef = useRef(null);
+  const durationRef   = useRef(null);
+
+  const isMissionRunning =
+    (mission.stage >= 4 && mission.stage <= 10) ||
+    mission.state === 'ACTIVE' ||
+    mission.state === 'ABORTING' ||
+    mission.state === 'RECOVERY';
 
   if (!open) return null;
 
   function handleApply() {
     const nextConfig = {
       source:      'ws',
-      wsUrl:       wsUrlRef.current.value.trim(),
-      camUrl:      camUrlRef.current.value.trim(),
-      gridSpacing: gridRef.current.value,
-      showGrid:    showGridRef.current.checked,
-      showLabels:  showLabelsRef.current.checked,
-      dimMap:      dimMapRef.current.checked,
+      wsUrl:       wsUrlRef.current?.value.trim() || config.wsUrl,
+      camUrl:      camUrlRef.current?.value.trim() || config.camUrl,
+      gridSpacing: gridRef.current?.value || config.gridSpacing,
+      showGrid:    showGridRef.current?.checked ?? config.showGrid,
+      showLabels:  showLabelsRef.current?.checked ?? config.showLabels,
+      dimMap:      dimMapRef.current?.checked ?? config.dimMap,
+      ...(isMissionRunning
+        ? {}
+        : {
+            takeoffAltitudeM: parseFloat(takeoffAltRef.current?.value) || 1.2,
+            missionDurationSec: parseInt(durationRef.current?.value, 10) || 300,
+          }),
     };
 
     setConfig(nextConfig);
@@ -36,6 +50,7 @@ export default function ConfigDialog({ open, onClose }) {
     showToast('Settings applied');
     onClose();
   }
+
 
   const wsState = connection.wsState;
   const connLabel =
@@ -100,6 +115,42 @@ export default function ConfigDialog({ open, onClose }) {
             </label>
           </fieldset>
 
+          {/* Mission Configuration (Locked once mission starts) */}
+          <fieldset>
+            <legend>Mission Configuration {isMissionRunning ? '(LOCKED · MISSION IN PROGRESS)' : ''}</legend>
+            <label className="field">
+              <span>Takeoff altitude</span>
+              <input
+                ref={takeoffAltRef}
+                type="number"
+                step="0.1"
+                min="0.5"
+                max="5.0"
+                disabled={isMissionRunning}
+                defaultValue={config.takeoffAltitudeM ?? 1.2}
+                style={{ width: '58%', background: '#000', border: '1px solid #9a9a9a', color: '#eee', padding: '3px 5px', font: '10.5px var(--mono)' }}
+              />
+            </label>
+            <label className="field">
+              <span>Mission duration (seconds)</span>
+              <input
+                ref={durationRef}
+                type="number"
+                step="10"
+                min="30"
+                max="1800"
+                disabled={isMissionRunning}
+                defaultValue={config.missionDurationSec ?? 300}
+                style={{ width: '58%', background: '#000', border: '1px solid #9a9a9a', color: '#eee', padding: '3px 5px', font: '10.5px var(--mono)' }}
+              />
+            </label>
+            {isMissionRunning && (
+              <p className="hint2" style={{ color: '#f87171' }}>
+                ⚠ Mission execution in progress. Target altitude and competition duration cannot be altered.
+              </p>
+            )}
+          </fieldset>
+
           {/* Map info */}
           <fieldset>
             <legend>Map info</legend>
@@ -123,3 +174,4 @@ export default function ConfigDialog({ open, onClose }) {
     </dialog>
   );
 }
+

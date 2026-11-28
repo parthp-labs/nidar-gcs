@@ -12,7 +12,6 @@ import StatusPanel   from './components/panels/StatusPanel.jsx';
 import CameraPanel   from './components/panels/CameraPanel.jsx';
 import MapPanel      from './components/panels/MapPanel.jsx';
 import MissionPanel  from './components/panels/MissionPanel.jsx';
-import SurvivorPanel from './components/panels/SurvivorPanel.jsx';
 import AlertPanel    from './components/panels/AlertPanel.jsx';
 import EventLogPanel from './components/panels/EventLogPanel.jsx';
 import UnmannedSystemsPanel from './components/panels/UnmannedSystemsPanel.jsx';
@@ -63,10 +62,9 @@ export default function App() {
           </div>
         </div>
 
-        {/* Lower row: Status Details, Mission sequence, Survivors, Event log */}
+        {/* Lower row: Status Details, Mission sequence, Event log */}
         <StatusPanel />
         <MissionPanel />
-        <SurvivorPanel />
         <EventLogPanel />
       </main>
 

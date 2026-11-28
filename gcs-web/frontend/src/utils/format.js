@@ -14,8 +14,12 @@ export const clockText = () => {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 };
 
-/** Format elapsed seconds as MM:SS */
-export const formatElapsed = (sec) => `${pad(Math.floor(sec / 60))}:${pad(sec % 60)}`;
+/** Format elapsed seconds as MM:SS, or '--' if unavailable */
+export const formatElapsed = (sec) => {
+  if (sec == null || !isFinite(sec) || sec < 0) return '—';
+  return `${pad(Math.floor(sec / 60))}:${pad(Math.floor(sec % 60))}`;
+};
+
 
 /**
  * Convert normalised grid coordinates to cell name, e.g. (2.3, 4.7) → 'C5'

@@ -74,6 +74,8 @@ const useGcsStore = create((set, get) => ({
     showGrid: true,
     showLabels: true,
     dimMap: true,
+    missionDurationSec: 300,
+    takeoffAltitudeM: 1.2,
     ...loadConfig(),
   },
 
@@ -84,6 +86,7 @@ const useGcsStore = create((set, get) => ({
       return { config: next };
     });
   },
+
 
   // ── Connection ───────────────────────────────────────────────────────────────
   connection: {
@@ -110,23 +113,17 @@ const useGcsStore = create((set, get) => ({
   },
 
   touchData(seq) {
-    set((s) => {
-      const prev = s.connection.seqLast;
-      const gap = seq != null && prev != null && seq > prev + 1 ? seq - prev - 1 : 0;
-      return {
-        connection: {
-          ...s.connection,
-          lastDataTs: Date.now(),
-          stale: false,
-          seqLast: seq ?? s.connection.seqLast,
-          packetCount: s.connection.packetCount + 1,
-        },
-        ...(gap > 0
-          ? { logs: appendLog(s.logs, `Sequence gap: ${gap} packets lost (seq ${prev}→${seq})`, 'WARN') }
-          : {}),
-      };
-    });
+    set((s) => ({
+      connection: {
+        ...s.connection,
+        lastDataTs: Date.now(),
+        stale: false,
+        seqLast: seq ?? s.connection.seqLast,
+        packetCount: s.connection.packetCount + 1,
+      },
+    }));
   },
+
 
   // ── Telemetry ────────────────────────────────────────────────────────────────
   telemetry: {
@@ -278,20 +275,72 @@ const useGcsStore = create((set, get) => ({
 
   // ── Mission ───────────────────────────────────────────────────────────────────
   mission: {
-    state: 'READY',   // READY|ACTIVE|COMPLETE|FAILED|ABORTED|ABORTING|PENDING
-    stage: 1,
+    state: 'READY',   // READY|ACTIVE|COMPLETE|FAILED|ABORTED|ABORTING|PENDING|RECOVERY
+    stage: 1,         // 1 to 11
+    stageName: 'INITIALIZATION',
+    stageStatus: 'WAITING', // WAITING|ACTIVE|COMPLETED|FAILED
+    stagesStatus: {}, // Record<number, 'WAITING'|'ACTIVE'|'COMPLETED'|'FAILED'>
     stateTitle: 'Ready for mission.',
     stateHelper: 'Waiting for operator start.',
-    elapsed: 0,
+    elapsed: null,     // null when unavailable
+    remaining: null,   // null when unavailable
+    survivorsCount: null,
+    terminationReason: null, // TIMEOUT|OPERATOR ABORT|etc
+    recoveryDecision: null,
+    recoveryStatus: null,
+    recoveryPath: null,    // 'RETURN' | 'ALTERNATE_LANDING' | null
+    landingStatus: null,
+    stateRevision: null,   // sequence / state_revision from mission manager
+    preflight: {
+      passed: false,
+      fresh: false,
+      checks: {},
+      reasons: [],
+    },
+    configValid: true,
+    pendingCommand: null, // { cmd, timestamp }
+    lastAck: null,        // { cmd, state, reason, timestamp }
   },
+
 
   setMissionState(patch) {
     set((s) => ({ mission: { ...s.mission, ...patch } }));
   },
 
-  tickElapsed() {
-    set((s) => ({ mission: { ...s.mission, elapsed: s.mission.elapsed + 1 } }));
+  setCommandPending(cmd) {
+    set((s) => ({
+      mission: {
+        ...s.mission,
+        pendingCommand: cmd ? { cmd, timestamp: Date.now() } : null,
+      },
+    }));
   },
+
+  setCommandAck(ack) {
+    set((s) => {
+      const pending = s.mission.pendingCommand;
+      const isMatchingCmd = !pending || pending.cmd.toLowerCase() === ack.cmd?.toLowerCase();
+      const isTerminal = ['ACCEPTED', 'REJECTED', 'COMPLETED', 'FAILED'].includes(ack.state);
+
+      return {
+        mission: {
+          ...s.mission,
+          lastAck: { ...ack, timestamp: Date.now() },
+          pendingCommand: isTerminal && isMatchingCmd ? null : s.mission.pendingCommand,
+        },
+      };
+    });
+  },
+
+  tickElapsed() {
+    set((s) => ({
+      mission: {
+        ...s.mission,
+        elapsed: typeof s.mission.elapsed === 'number' ? s.mission.elapsed + 1 : 1,
+      },
+    }));
+  },
+
 
   // ── Alerts ────────────────────────────────────────────────────────────────────
   alerts: defaultAlerts(),

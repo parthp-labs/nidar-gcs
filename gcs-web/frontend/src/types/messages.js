@@ -85,32 +85,69 @@
  * Mission state message.
  * @typedef {Object} MissionMsg
  * @property {'mission'} type
- * @property {'READY'|'ACTIVE'|'COMPLETE'|'FAILED'|'ABORTED'} state
- * @property {number} [stage]
+ * @property {'READY'|'ACTIVE'|'COMPLETE'|'FAILED'|'ABORTED'|'TERMINATED'|'RECOVERY'|string} [state]
+ * @property {number} [stage]       - 1 to 11
+ * @property {string} [stage_name]  - Stage name
+ * @property {'WAITING'|'ACTIVE'|'COMPLETED'|'FAILED'} [status]
+ * @property {number} [elapsed]     - Onboard elapsed seconds
+ * @property {number} [remaining]   - Onboard remaining seconds
+ * @property {number} [survivors_count] - Count of survivors recorded
+ * @property {'TIMEOUT'|'OPERATOR ABORT'|string} [termination_reason]
+ * @property {string} [recovery_decision]
+ * @property {string} [recovery_status]
+ * @property {string} [landing_status]
+ * @property {{ passed: boolean, checks?: Record<string, boolean>, reasons?: string[], fresh?: boolean }} [preflight]
+ * @property {boolean} [config_valid]
  * @property {string} [text]
  */
 
 /**
- * System alert message.
- * @typedef {Object} AlertMsg
- * @property {'alert'} type
- * @property {string} key
- * @property {'ok'|'warn'|'crit'|'idle'} [level]
- * @property {string} [text]
+ * Mission state message from drone mission manager.
+ * @typedef {Object} MissionStateMsg
+ * @property {'mission_state'} type
+ * @property {string} [phase]
+ * @property {number} [phase_code]
+ * @property {number} [state_revision]
+ * @property {boolean} [mission_active]
+ * @property {string} [mission_id]
+ * @property {string} [status_text]
+ * @property {string} [transition_reason]
+ * @property {number} [protocol_version]
+ * @property {number} [seq]
+ * @property {SourceStamp} [source_stamp]
  */
 
 /**
  * Command acknowledgement message.
+
  * @typedef {Object} AckMsg
  * @property {'ack'} type
  * @property {string} cmd
- * @property {boolean} ok
+ * @property {boolean} [ok]
+ * @property {'RECEIVED'|'ACCEPTED'|'REJECTED'|'EXECUTING'|'COMPLETED'|'FAILED'|string} [state]
+ * @property {string} [reason]
  * @property {string} [text]
  */
 
 /**
- * Union type of all inbound GCS messages.
- * @typedef {TelemetryMsg|PoseMsg|MapMsg|DetectionsMsg|SurvivorMsg|MissionMsg|AlertMsg|AckMsg} GcsMessage
+ * System event message.
+ * @typedef {Object} SystemEventMsg
+ * @property {'system_event'} type
+ * @property {string} message
+ * @property {number} [protocol_version]
+ * @property {number} [seq]
+ * @property {SourceStamp} [source_stamp]
+ * @property {string} [state]
+ * @property {number} [state_code]
+ * @property {string} [subsystem]
  */
 
+/**
+ * Union type of all inbound GCS messages.
+ * @typedef {TelemetryMsg|PoseMsg|MapMsg|DetectionsMsg|SurvivorMsg|MissionMsg|MissionStateMsg|AlertMsg|AckMsg|SystemEventMsg} GcsMessage
+ */
+
+
 export {};
+
+

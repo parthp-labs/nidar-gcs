@@ -60,26 +60,19 @@ function handleCommandStateUpdate(msg) {
       break;
 
     case 'start_mission':
-      currentMissionStage = 1;
-      broadcast({ type: 'mission', state: 'ACTIVE', stage: 1 });
+    case 'START_MISSION':
+      // Forwarded to drone; actual mission state updates will come from drone telemetry
       break;
 
     case 'abort':
-      broadcast({ type: 'mission', state: 'ABORTED' });
+    case 'abort_mission':
+    case 'ABORT_MISSION':
+      // Forwarded to drone; recovery procedure is decided onboard
       break;
 
-    case 'sequence':
-      if (msg.action === 'next') {
-        currentMissionStage = Math.min(4, currentMissionStage + 1);
-        broadcast({ type: 'mission', state: 'ACTIVE', stage: currentMissionStage });
-      } else if (msg.action === 'reset') {
-        currentMissionStage = 1;
-        broadcast({ type: 'mission', state: 'READY', stage: 1 });
-      } else if (msg.action === 'step') {
-        const stageNum = typeof msg.stage === 'number' ? msg.stage : 1;
-        currentMissionStage = stageNum;
-        broadcast({ type: 'mission', state: 'ACTIVE', stage: stageNum });
-      }
+    case 'request_status':
+    case 'REQUEST_STATUS':
+      // Request status from drone
       break;
 
     default:
@@ -119,16 +112,40 @@ export function startWebSocketServer(port, path) {
         console.log(`[WS] Command received from client (${addr}):`, msg.cmd);
 
         // 1. Forward command to drone via UDP
-        sendUdpCommand(msg);
+        const sent = sendUdpCommand(msg);
 
         // 2. Reply to client with acknowledgement packet
-        const ackPacket = { type: 'ack', ok: true, cmd: msg.cmd };
+        const ackPacket = {
+          type: 'ack',
+          cmd: msg.cmd,
+          state: sent ? 'ACCEPTED' : 'REJECTED',
+          ok: sent,
+          reason: sent ? undefined : 'Failed to transmit over UDP',
+        };
         if (socket.readyState === socket.OPEN) {
           socket.send(JSON.stringify(ackPacket));
         }
 
-        // 3. Immediately reflect state updates locally in telemetry / mission broadcasts
+        // 3. Command state update for low-level flight test commands
         handleCommandStateUpdate(msg);
+      } else if (msg.type === 'set_mission_config') {
+        console.log(`[WS] Config received from client (${addr}):`, msg);
+
+        // Forward configuration message to drone via UDP
+        const sent = sendUdpCommand(msg);
+
+        // Reply to client with acknowledgement packet
+        const ackPacket = {
+          type: 'ack',
+          cmd: 'set_mission_config',
+          request_id: msg.request_id,
+          state: sent ? 'ACCEPTED' : 'REJECTED',
+          ok: sent,
+          reason: sent ? undefined : 'Failed to transmit over UDP',
+        };
+        if (socket.readyState === socket.OPEN) {
+          socket.send(JSON.stringify(ackPacket));
+        }
       } else {
         console.log(`[WS] Received from client (${addr}):`, msg.type ?? '(no type)');
       }
@@ -159,6 +176,8 @@ export function broadcast(msgObj) {
 
   if (msgObj?.type === 'mission' && typeof msgObj.stage === 'number') {
     currentMissionStage = msgObj.stage;
+  } else if (msgObj?.type === 'mission_state' && typeof msgObj.phase_code === 'number') {
+    currentMissionStage = msgObj.phase_code;
   }
 
   const payload = JSON.stringify(msgObj);

@@ -32,7 +32,7 @@ export default function UnmannedSystemsPanel() {
       <div className="pb">
         <div className="vcard">
           <div className="vleft">
-            <div className="badge">🛸</div>
+            <div className="badge" title="Battery status" aria-label="Battery">🔋</div>
             <BatteryBar voltage={t.voltage} pct={batPct} />
             <span className="vpct" id="vbatTxt">{batPct != null ? `${batPct}%` : '—'}</span>
           </div>

@@ -81,13 +81,20 @@ export function sendUdpCommand(cmdObj) {
 
   const payload = Buffer.from(JSON.stringify(cmdObj));
   const targetHost = lastDroneRinfo ? lastDroneRinfo.address : '255.255.255.255';
-  const targetPort = lastDroneRinfo ? lastDroneRinfo.port : 5005;
+  const dronePort = parseInt(process.env.DRONE_UDP_PORT ?? process.env.UDP_PORT ?? '5005', 10);
+  const targetPort = dronePort;
 
   udpSocket.send(payload, 0, payload.length, targetPort, targetHost, (err) => {
+    const timestamp = new Date().toISOString();
+    const packetType = cmdObj.type ?? 'command';
+    const packetIdentifier = cmdObj.cmd ?? cmdObj.type ?? 'packet';
+
     if (err) {
-      console.error(`[UDP] Failed to send command to ${targetHost}:${targetPort} — ${err.message}`);
+      console.error(`[${timestamp}] [UDP-TX ERROR] Failed to send ${packetIdentifier} (${packetType}) to drone at ${targetHost}:${targetPort}: ${err.message}`);
     } else {
-      console.log(`[UDP] Command sent to ${targetHost}:${targetPort}: ${JSON.stringify(cmdObj)}`);
+      console.log(`[${timestamp}] [UDP-TX] Successfully sent packet to drone at ${targetHost}:${targetPort}`);
+      console.log(`  └─ Type   : ${packetType}`);
+      console.log(`  └─ Payload: ${JSON.stringify(cmdObj)}`);
     }
   });
 

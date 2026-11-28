@@ -1,6 +1,6 @@
 /**
- * useMissionTimer — increments mission.elapsed every second while ACTIVE.
- * Also drives the simulation step logic when source === 'sim'.
+ * useMissionTimer — local timer tick fallback when source !== 'ws' or during SIM testing.
+ * The GCS primarily displays the timer values received from the drone (onboard timer).
  */
 
 import { useEffect, useRef } from 'react';
@@ -13,13 +13,14 @@ export default function useMissionTimer() {
 
   useEffect(() => {
     const { mission, config } = storeRef.current;
-    if (mission.state !== 'ACTIVE') return;
+    // Only run local clock fallback when active in non-live mode
+    if (mission.state !== 'ACTIVE' || config.source === 'ws') return;
 
     const id = setInterval(() => {
       storeRef.current.tickElapsed();
     }, 1000);
 
     return () => clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store.mission.state]);
+  }, [store.mission.state, store.config.source]);
 }
+
