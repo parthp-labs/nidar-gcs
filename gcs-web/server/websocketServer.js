@@ -37,6 +37,7 @@ function handleCommandStateUpdate(msg) {
       break;
 
     case 'takeoff':
+    case 'start_takeoff':
       broadcast({
         type: 'telemetry',
         armed: true,
@@ -118,6 +119,7 @@ export function startWebSocketServer(port, path) {
         const ackPacket = {
           type: 'ack',
           cmd: msg.cmd,
+          request_id: msg.request_id,
           state: sent ? 'ACCEPTED' : 'REJECTED',
           ok: sent,
           reason: sent ? undefined : 'Failed to transmit over UDP',

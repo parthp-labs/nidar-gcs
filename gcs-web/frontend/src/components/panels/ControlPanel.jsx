@@ -179,7 +179,7 @@ export default function ControlPanel() {
         } else if (cmdName === 'arm' || cmdName === 'ARM') {
           setMissionState({ stage: 4, stageName: 'ARMING', stageStatus: 'COMPLETED' });
           applyTelemetry({ armed: true });
-        } else if (cmdName === 'takeoff' || cmdName === 'TAKEOFF') {
+        } else if (cmdName === 'takeoff' || cmdName === 'TAKEOFF' || cmdName === 'start_takeoff') {
           setMissionState({ stage: 5, stageName: 'TAKEOFF', stageStatus: 'ACTIVE' });
           applyTelemetry({ armed: true, mode: 'GUIDED', altitude: cmdObj.altitude || 1.2 });
         }
@@ -224,7 +224,12 @@ export default function ControlPanel() {
     if (!canTakeoff) return;
     const alt = config.takeoffAltitudeM ?? 1.2;
     if (window.confirm(`CONFIRM TAKEOFF: Climb to hover altitude (${alt}m)?`)) {
-      sendCommand('takeoff', { altitude: alt });
+      const takeoffPayload = {
+        type: 'command',
+        cmd: 'start_takeoff',
+        request_id: `takeoff-${Date.now().toString().slice(-4)}`,
+      };
+      sendCommand(takeoffPayload);
     }
   }
 
